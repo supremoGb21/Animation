@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="tl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Baon</title>
+<meta name="claude:search" content="Animated na nakakaiyak na kuwento sa Tagalog tungkol sa mag-ama at sa baon, patayo, may subtitle at mahinang musika.">
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}*{box-sizing:border-box}
+html,body{height:100%;margin:0}body{background:#140e12;color:#fff3e2;font-family:Lora,Georgia,serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
+#f{position:relative;height:min(calc(100% - 56px),177vw);aspect-ratio:9/16;overflow:hidden;border-radius:12px}
+svg{width:100%;height:100%;display:block}#w{transform-origin:180px 300px}
+#sub{position:absolute;left:4%;right:4%;bottom:4%;background:#140e12d9;border-radius:10px;padding:10px 12px;text-align:center;line-height:1.45;font-size:clamp(14px,2.3vh,20px)}
+#bar{display:flex;gap:8px;width:min(92%,400px)}input{flex:1;accent-color:#e9b266}
+button{font:700 15px Lora,serif;background:#e9b266;color:#140e12;border:0;border-radius:8px;padding:5px 16px}
+</style></head><body>
+<div id="f"><svg id="s" viewBox="0 0 360 640"><g id="w"></g></svg><div id="sub"></div></div>
+<div id="bar"><button id="play">I-play</button><input id="seek" type="range" min="0" value="0" step=".5" aria-label="Oras"></div>
+<script>
+const R=(x,y,w,h,f,r=0)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}"/>`;
+const O=(x,y,r,f)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`;
+const L=(d,c,w=4)=>`<path d="${d}" stroke="${c}" stroke-width="${w}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+const T=(x,y,s,v,c='#fff')=>`<text x="${x}" y="${y}" font-size="${s}" text-anchor="middle" fill="${c}">${v}</text>`;
+const an=(type,v,d,extra='repeatCount="indefinite"')=>`<animateTransform attributeName="transform" type="${type}" values="${v}" dur="${d}s" additive="sum" ${extra}/>`;
+// tao: who d=ama o=matandang ama c=batang anak s=anak; e: o bukas, x pikit, c iyak; m: s ngiti, d lungkot, t salita
+function P(who,x,y,e='o',m='s',walk){
+const dad=who==='d'||who==='o',k=who==='c'?.65:1,shirt={d:'#8a6e57',o:'#9b9089',c:'#f4f1ea',s:'#3f6fb0'}[who],skin=dad?'#c98e68':'#e0a880';
+let g=L('M-18 175v70','#3b3440',20)+L('M18 175v70','#3b3440',20)+R(-40,52,80,132,shirt,26)+L('M-34 80q-24 40-18 80',shirt,18)+L('M34 80q24 40 18 80',shirt,18)+O(-52,162,10,skin)+O(52,162,10,skin)+O(-40,8,9,skin)+O(40,8,9,skin)+O(0,0,43,skin);
+g+=dad?`<path d="M-45 0Q-48-52 0-52T45 0Q24-30 0-28T-45 0Z" fill="${who==='o'?'#e6e2de':'#4c4644'}"/>`+L('M-30 20l8 2M30 20l-8 2','#8a5a44',2):`<path d="M-46 8L-52-28-30-34-34-54-8-48 4-66 18-48 40-56 36-34 52-26 45 8 30-20 14-10 2-26-14-12-30-24Z" fill="#17111a"/>`;
+g+=e==='o'?O(-16,7,6,'#241712')+O(16,7,6,'#241712')+O(-14,5,2,'#fff')+O(18,5,2,'#fff'):L('M-24 8q8 7 16 0M8 8q8 7 16 0','#241712',3);
+g+=e==='c'?L('M-27-6l19-7M27-6l-19-7','#3a2620',3)+[-17,17].map((a,i)=>`<path d="M${a} 15q-7 11 0 15q7-4 0-15Z" fill="#a9e4ff">${an('translate','0 0;0 48',1.3,`begin="${i*.6}s" repeatCount="indefinite"`)}</path>`).join(''):L('M-25-9h16M9-9h16','#3a2620',3);
+g+=m==='s'?L('M-11 26q11 10 22 0','#7a2f3d'):m==='d'?L('M-10 32q10-9 20 0','#7a2f3d'):`<ellipse cx="0" cy="29" rx="8" ry="5" fill="#7a2f3d"><animate attributeName="ry" values="2;7;2" dur=".45s" repeatCount="indefinite"/></ellipse>`;
+return `<g transform="translate(${x} ${y}) scale(${k})">${walk?an('translate',walk,7,'fill="freeze"'):''}<g>${an('translate','0 0;0 -4;0 0',e==='c'?.7:2.6)}${g}</g></g>`}
+const room=(wall,sky)=>R(-40,-40,440,500,wall)+R(-40,440,440,240,'#6b4a3a')+R(30,90,130,150,'#5a3b2c',6)+R(40,100,110,130,sky)+L('M95 100v130M40 165h110','#5a3b2c',6)+R(240,120,70,90,'#f2dfbb',4)+T(275,180,38,'👨‍👦');
+const lamp=()=>O(290,60,90,'#ffd27a22')+O(290,60,30,'#ffd27a');
+const street=(sky)=>R(-40,-40,440,480,sky)+O(70,100,34,'#ffe39a')+[0,1,2,3].map(i=>R(i*100-20,250-i%2*50,90,200+i%2*50,'#00000033')).join('')+R(-40,440,440,240,'#5c5560')+L('M0 510h60M130 510h70M270 510h70','#d8cfc0');
+const table=R(30,430,300,20,'#9a6840',6)+R(50,450,16,110,'#5f3d28')+R(294,450,16,110,'#5f3d28');
+const baon=(x,y)=>R(x-28,y,56,28,'#d9534f',7)+R(x-30,y-7,60,11,'#f0776f',5)+R(x-9,y+6,18,14,'#fff8e6',2);
+const taho=(x,y)=>L(`M${x-65} ${y}h130`,'#6b4636',7)+R(x-90,y+5,45,60,'#c8ced3',8)+R(x+45,y+5,45,60,'#c8ced3',8);
+const bed=R(20,420,330,40,'#eef0f2',12)+R(130,405,220,45,'#8fb8c9',14)+R(20,460,330,18,'#7d8a94')+R(14,360,18,170,'#7d8a94',5);
+const note=(a,b)=>R(70,120,220,110,'#fdf3dc',8)+T(180,165,21,a,'#3a2620')+T(180,200,21,b,'#3a2620');
+const hosp=R(-40,-40,440,500,'#bcd3d0')+R(-40,440,440,240,'#7f9494')+R(200,80,120,140,'#1d2747',6)+O(285,115,16,'#f6e7b0');
+const S=[
+['Alas-kuwatro ng umaga. Tulog pa ang buong baryo, pero gising na si Mang Ramon.',room('#7d5247','#1d2747')+lamp()+P('d',180,280,'o','s')+table+baon(120,402)],
+['Hindi siya marunong magsabi ng “mahal kita.” Kaya isinusulat niya, sa maliit na papel.',room('#7d5247','#1d2747')+lamp()+P('d',180,280,'o','s')+table+baon(180,402)+note('Kumain ka, anak.','— Tatay')],
+['Araw-araw, may papel sa baon ni Jun. At araw-araw, niyayakap siya nito bago pumasok.',room('#e2a56c','#ffd98a')+P('d',140,280,'x','s')+P('c',225,345,'x','s')+baon(225,455)],
+['Taho ang ikinabubuhay ni Ramon. Pasan niya sa balikat ang bawat pangarap ng anak.',street('#f0b577')+P('d',80,280,'o','s','0 0;200 0')+`<g>${an('translate','0 0;200 0',7,'fill="freeze"')}${taho(80,340)}</g>`],
+['Pero lumaki si Jun. Isang araw, inihatid ni Ramon sa eskuwela ang naiwang baon.',street('#8fc3dc')+R(170,200,190,240,'#c9a27a',4)+T(265,245,26,'PAARALAN')+P('d',30,280,'o','s','0 0;70 0')+P('s',270,280,'o','s')+baon(130,430)],
+['“Jun, kilala mo ’yang magtataho?” tanong ng kaklase. “Hindi,” sagot niya. “Hindi ko siya kilala.”',street('#8fc3dc')+P('d',80,280,'o','d')+P('s',270,280,'x','t')+taho(80,340)+T(335,190,50,'🧑')],
+['Narinig iyon ni Ramon. Ngumiti lang siya. Iniwan ang baon sa bantay, at umalis.',street('#d98e68')+P('d',200,280,'c','s','0 0;-190 0')],
+['Mula noon, hanggang kanto na lang siya naghatid. Para hindi mahiya ang anak niya.',street('#7b6b8e')+R(250,150,16,330,'#3b3440')+P('d',300,280,'c','s')+P('s',70,330,'o','s','0 0;-90 0')],
+['Nakapagtapos si Jun. Lumuwas. Gumanda ang buhay. At unti-unting nakalimot tumawag.',R(-40,-40,440,720,'#22304f')+[...Array(30)].map((_,i)=>R(20+i%5*70,80+Math.floor(i/5)*60,26,32,i%3?'#ffd772':'#3b4a6e')).join('')+P('s',180,330,'o','d')+T(270,420,44,'📱')],
+['Gabi-gabi, iisa ang mensahe ng ama. “Kumain ka na, anak?” Gabi-gabi, walang sagot.',room('#4d3b46','#0d1430')+P('d',180,280,'o','d')+note('Kumain ka na, anak?','Hindi pa nababasa')],
+['Pitong taon bago siya umuwi. May tumawag na kapitbahay: “Jun, ang tatay mo…”',street('#56607a')+P('s',-30,280,'o','d','0 0;210 0')],
+['Puti na ang buhok ni Ramon. Tiningnan niya si Jun, at magalang na tumango.',room('#a8765a','#c9d6e0')+P('o',110,280,'o','s')+P('s',260,280,'o','d')],
+['“Magandang umaga po,” sabi ng ama. “Sino po sila?”',room('#a8765a','#c9d6e0')+P('o',110,280,'o','t')+P('s',260,280,'c','d'),1.3],
+['Burado na raw sa isip niya ang halos lahat. Pangalan. Petsa. Pati mukha ng sariling anak.',room('#6d6470','#9aa6b2')+P('o',180,280,'o','d')+T(70,330,34,'❔')+T(300,290,34,'❔')],
+['Pero kinaumagahan, alas-kuwatro, narinig ni Jun ang kaluskos sa kusina.',room('#4a3540','#1d2747')+lamp()+P('o',110,280,'o','s')+P('s',300,290,'o','d')+table+baon(120,402)],
+['Iniabot ng matanda ang baon. “Puwede po bang pakihatid sa anak ko?”',room('#b97f55','#ffd98a')+P('o',100,280,'o','t')+P('s',260,280,'c','d')+baon(170,420)],
+['“Nahihiya po kasi siya ’pag ako ang naghahatid.”',room('#b97f55','#ffd98a')+P('o',180,280,'x','s')+baon(180,430),1.6],
+['Hindi agad nakapagsalita si Jun. Nanginginig ang kamay niyang binuksan ang takip.',room('#b97f55','#ffd98a')+P('s',180,280,'c','d')+table+baon(180,402)],
+['Sa loob, may maliit na papel. Sulat-kamay. Paliko-liko na ang mga letra.',R(-40,-40,440,720,'#5c3d2e')+note('Anak, kumain ka.','Hindi ako galit. — Tatay'),1.4],
+['“Opo, ’Tay,” sabi niya, habang umiiyak. “Ibibigay ko po sa kanya.”',room('#c98a5c','#ffd98a')+P('o',100,280,'o','s')+P('s',250,280,'c','t')+baon(250,430),1.3],
+['Umupo si Jun sa tabi ng ama at kumain. Ngayon lang niya nalamang ganito pala kasarap.',room('#e2a56c','#ffd98a')+P('o',115,290,'x','s')+P('s',240,290,'c','s')+table+baon(240,402),1.3],
+['Makalipas ang tatlong buwan, sa ospital, pumikit si Ramon. Hawak ng anak ang kamay niya.',hosp+`<g transform="translate(90 385) rotate(-90)">${P('o',0,0,'x','s')}</g>`+bed+P('s',290,300,'c','d'),1.3],
+['Hanggang ngayon, alas-kuwatro pa rin gumigising si Jun. May baong inihahanda, at may papel.',room('#7d5247','#1d2747')+lamp()+P('s',150,280,'c','s')+P('c',285,345,'x','s')+table+baon(190,402),1.3],
+['',R(-40,-40,440,720,'#140e12')+note('Kumain ka, anak.','')+T(180,340,54,'BAON','#e9b266')+baon(180,400),1]];
+const $=id=>document.getElementById(id),C=[];let end=0;
+S.forEach(x=>{C.push(end);end+=Math.max(6,x[0].split(' ').length*.55+1.5)*(x[2]||1)});$('seek').max=end;
+let t=0,on=false,cur=-1,last,ac,beat=0,n=0,cam;
+function draw(){let k=0;C.forEach((c,i)=>{if(c<=t)k=i});$('seek').value=t;if(k===cur)return;cur=k;
+$('w').innerHTML=S[k][0]===undefined?'':S[k][1];$('sub').textContent=S[k][0];$('sub').style.display=S[k][0]?'':'none';
+$('s').setCurrentTime(0);if(cam)cam.cancel();const z=[[1,1.14],[1.14,1],[1.03,1.2]][k%3];
+cam=$('w').animate([{transform:`scale(${z[0]})`,opacity:0},{opacity:1,offset:.1},{transform:`scale(${z[1]})`,opacity:1}],{duration:((C[k+1]||end)-C[k])*1000,fill:'forwards'});if(!on)pause(true)}
+function pause(p){if(p){$('s').pauseAnimations();cam&&cam.pause()}else{$('s').unpauseAnimations();cam&&cam.play()}}
+function note2(f){if(!ac)return;const o=ac.createOscillator(),g=ac.createGain(),a=ac.currentTime;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.001,a);g.gain.linearRampToValueAtTime(.07,a+.05);g.gain.exponentialRampToValueAtTime(.001,a+2.8);o.connect(g).connect(ac.destination);o.start(a);o.stop(a+2.8)}
+function set(v){on=v;$('play').textContent=v?'Ihinto':'I-play';pause(!v)}
+function loop(now){if(on){const d=(now-last)/1000;t=Math.min(end,t+d);beat+=d;if(beat>.9){beat=0;note2([220,330,440,523,175,262,349,440,196,294,392,494][n++%12])}draw();if(t>=end)set(false)}last=now;requestAnimationFrame(loop)}
+$('play').onclick=()=>{try{ac=ac||new AudioContext();ac.resume()}catch(e){}if(t>=end){t=0;cur=-1;draw()}set(!on)};
+$('seek').oninput=e=>{t=+e.target.value;set(false);draw()};
+draw();requestAnimationFrame(x=>{last=x;loop(x)});
+</script></body></html>
